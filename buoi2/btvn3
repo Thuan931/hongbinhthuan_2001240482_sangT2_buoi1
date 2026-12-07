@@ -1,0 +1,42 @@
+# IV. Bài tập về nhà - Bài 3
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+digits = load_digits()
+X = digits.data
+y = digits.target
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+models = {
+    "KNN (K=5)": KNeighborsClassifier(n_neighbors=5),
+    "SVM (kernel=poly)": SVC(kernel='poly', random_state=42),
+    "SVM (kernel=rbf)": SVC(kernel='rbf', random_state=42)
+}
+
+fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+
+for idx, (name, model) in enumerate(models.items()):
+    model.fit(X_train_scaled, y_train)
+    y_pred = model.predict(X_test_scaled)
+    acc = accuracy_score(y_test, y_pred)
+    cm = confusion_matrix(y_test, y_pred)
+    print(f"{name} -> Accuracy: {acc:.4f}")
+
+    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", ax=axes[idx])
+    axes[idx].set_title(f"{name}\nAccuracy: {acc:.4f}")
+    axes[idx].set_xlabel("Dự đoán")
+    axes[idx].set_ylabel("Thực tế")
+
+plt.tight_layout()
+plt.show()
